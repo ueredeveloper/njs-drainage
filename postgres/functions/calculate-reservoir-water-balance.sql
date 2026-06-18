@@ -43,6 +43,9 @@ DECLARE
     -- Barragens dentro das Otto bacias
     v_barragens         jsonb := '[]'::jsonb;
 
+    -- Polígonos das Otto bacias da hierarquia
+    v_otto_geometrias   jsonb := '[]'::jsonb;
+
     v_json_result       jsonb;
 BEGIN
     -- 1. Extração dos parâmetros
@@ -122,7 +125,23 @@ BEGIN
         FROM unnest(v_qmm) AS q_val
     );
 
-    -- 7. Lista de barragens dentro das Otto bacias da hierarquia
+    -- 7. Polígonos das Otto bacias da hierarquia
+    SELECT COALESCE(
+        jsonb_agg(
+            jsonb_build_object(
+                'cobacia',   cobacia,
+                'geometry',  ST_AsGeoJSON(geometry)::jsonb
+            )
+        ),
+        '[]'::jsonb
+    )
+    INTO v_otto_geometrias
+    FROM otto_bacias
+    WHERE cobacia >= v_cobacia
+      AND cocursodag LIKE v_cocursodag || '%'
+      AND uh_rotulo = v_uh_rotulo;
+
+    -- 8. Lista de barragens dentro das Otto bacias da hierarquia
     SELECT COALESCE(
         jsonb_agg(
             jsonb_build_object(
@@ -148,7 +167,7 @@ BEGIN
           AND ST_Contains(o.geometry, b.int_shape)
     );
 
-    -- 8. Montagem do resultado final
+    -- 9. Montagem do resultado final
     v_json_result := jsonb_build_object(
         'coordenadas', jsonb_build_object(
             'latitude',  v_latitude,
@@ -181,7 +200,8 @@ BEGIN
 			'uh_rotulo', v_uh_rotulo,
             'data_calculo',        CURRENT_TIMESTAMP,
             'Qmm_fonte',           'tabela unidades_hidrograficas (colunas qmm_jan a qmm_dez)',
-            'barragens_encontradas', v_barragens
+            'barragens_encontradas', v_barragens,
+            'otto_geometrias', v_otto_geometrias
         )
     );
 
