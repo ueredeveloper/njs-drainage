@@ -28,5 +28,6 @@ Thumbs.db
 # Arquivos JSON grandes (pasta versionada, conteúdo não)
 json/*
 !json/.gitkeep
+!json/README.md
 
 revisions.md
