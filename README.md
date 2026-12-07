@@ -32,13 +32,13 @@ Com `clean: false`, arquivos excluídos do projeto também continuam no servidor
 2. Veja se os dois arquivos estão lá:
 
    ```bat
-   dir "%HOME%sitewwwrootjson"
+   dir "%HOME%\site\wwwroot\json"
    ```
 
 3. Se a pasta não existir, crie:
 
    ```bat
-   mkdir "%HOME%sitewwwrootjson"
+   mkdir "%HOME%\site\wwwroot\json"
    ```
 
 4. Envie os arquivos que faltam para `/site/wwwroot/json` pelo FileZilla ([como conectar](file-zilla-connection.md)).
