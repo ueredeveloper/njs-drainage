@@ -53,4 +53,6 @@ jobs:
           app-name: 'app-sis-out-srh-backend-01'
           slot-name: 'Production'
           package: .
+          # não apaga os arquivos enviados manualmente, como os da pasta json (ver README)
+          clean: false
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_3BB8B69A76014A609FF818706C71B528 }}
