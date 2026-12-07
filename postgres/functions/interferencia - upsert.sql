@@ -13,6 +13,7 @@ DECLARE
     v_endereco_id BIGINT;
     v_finalidade JSONB;
     v_demanda JSONB;
+    v_demanda_existente_id BIGINT;
     v_result JSONB;
 BEGIN
     -- 1️⃣ Extração dos campos principais
@@ -118,6 +119,34 @@ BEGIN
         END IF;
 
         -- 5️⃣ Finalidades
+        -- A lista recebida é a lista completa: o que não veio nela é removido.
+        IF jsonb_typeof(sub_json->'finalidades') = 'array' THEN
+
+            -- Um id que não é desta interferência indica tela desatualizada.
+            -- O RAISE desfaz todo o salvamento (ver EXCEPTION no final).
+            IF EXISTS (
+                SELECT 1
+                FROM jsonb_array_elements(sub_json->'finalidades') x
+                WHERE (x->>'id') IS NOT NULL
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM finalidade f
+                      WHERE f.id = (x->>'id')::BIGINT
+                        AND f.interferencia = v_int_id
+                  )
+            ) THEN
+                RAISE EXCEPTION 'as finalidades da tela estão desatualizadas. Busque a interferência novamente e refaça a edição.';
+            END IF;
+
+            DELETE FROM finalidade f
+            WHERE f.interferencia = v_int_id
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM jsonb_array_elements(sub_json->'finalidades') x
+                  WHERE (x->>'id')::BIGINT = f.id
+              );
+        END IF;
+
         FOR v_finalidade IN SELECT jsonb_array_elements(sub_json->'finalidades')
         LOOP
             IF (v_finalidade->>'id') IS NOT NULL THEN
@@ -149,14 +178,27 @@ BEGIN
         -- 6️⃣ Demandas
         FOR v_demanda IN SELECT jsonb_array_elements(sub_json->'demandas')
         LOOP
-            IF (v_demanda->>'id') IS NOT NULL THEN
+            -- Usa o id recebido; sem id, procura a demanda do mesmo mês e tipo
+            v_demanda_existente_id := (v_demanda->>'id')::BIGINT;
+
+            IF v_demanda_existente_id IS NULL THEN
+                SELECT d.id
+                INTO v_demanda_existente_id
+                FROM demanda d
+                WHERE d.interferencia = v_int_id
+                  AND d.mes = (v_demanda->>'mes')::INTEGER
+                  AND d.tipo_finalidade = (v_demanda->'tipoFinalidade'->>'id')::BIGINT
+                LIMIT 1;
+            END IF;
+
+            IF v_demanda_existente_id IS NOT NULL THEN
                 UPDATE demanda
                 SET vazao = (v_demanda->>'vazao')::DOUBLE PRECISION,
                     tempo = (v_demanda->>'tempo')::DOUBLE PRECISION,
                     periodo = (v_demanda->>'periodo')::DOUBLE PRECISION,
                     mes = (v_demanda->>'mes')::INTEGER,
                     tipo_finalidade = (v_demanda->'tipoFinalidade'->>'id')::BIGINT
-                WHERE id = (v_demanda->>'id')::BIGINT
+                WHERE id = v_demanda_existente_id
                   AND interferencia = v_int_id;
             ELSE
                 INSERT INTO demanda (

@@ -20,7 +20,7 @@ exports.upsertColaborador = async ({ id, email, password }) => {
         console.error('Error in upsertColaborador:', err.stack);
         throw err;
     } finally {
-        await client.end();
+        if (client) await client.end();
     }
 };
 
@@ -62,7 +62,7 @@ exports.loginColaborador = async ({ email, password }) => {
         console.error('Error in loginColaborador:', err.stack);
         throw err;
     } finally {
-        await client.end();
+        if (client) await client.end();
     }
 };
 
@@ -78,7 +78,7 @@ exports.fetchAllColaboradores = async () => {
         console.error('Error in fetchAllColaboradores:', err.stack);
         throw err;
     } finally {
-        await client.end();
+        if (client) await client.end();
     }
 };
 
@@ -96,6 +96,6 @@ exports.updateAutorizacao = async ({ id, autorizacao }) => {
         console.error('Error in updateAutorizacao:', err.stack);
         throw err;
     } finally {
-        await client.end();
+        if (client) await client.end();
     }
 };

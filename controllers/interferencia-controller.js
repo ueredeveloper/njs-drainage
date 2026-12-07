@@ -36,6 +36,11 @@ exports.upsertInterference = async (req, res) => {
     // chama o serviço que faz insert ou update
     const result = await upsertInterference(object);
 
+    // a função SQL não lança erro: devolve { status: 'erro', mensagem }
+    if (result?.status === 'erro') {
+      return res.status(422).json(result);
+    }
+
     // retorna o array de endereços atualizado
     res.status(200).json(result);
 
