@@ -53,6 +53,7 @@ const { searchDocumentsByParam, getDocumentTypes, searchAddressByParam,
   upsertInterference,
   deleteInterference,
   deletePurpose,
+  findExpiredGrants,
   upsertDocument,
   deleteDocument,
   deleteDocUserRelation,
@@ -126,6 +127,8 @@ app.use('/interferences', upsertInterference)
 app.use('/interferences', deleteInterference)
 
 app.use('/purposes', deletePurpose)
+
+app.use('/expired-grants', findExpiredGrants)
 
 app.use('/documents', upsertDocument)
 app.use('/documents', deleteDocument)

@@ -54,6 +54,8 @@ const deleteInterference = require('./interferencia-route');
 
 const deletePurpose = require('./finalidade-route');
 
+const findExpiredGrants = require('./outorga-vencida-route');
+
 const upsertDocument = require('./documento-route');
 const deleteDocument = require('./documento-route');
 const deleteDocUserRelation = require('./documento-route');
@@ -118,6 +120,9 @@ module.exports = {
     deleteInterference, 
 
     deletePurpose,
+
+    // outorgas vencidas
+    findExpiredGrants,
 
     upsertDocument,
     deleteDocument,
