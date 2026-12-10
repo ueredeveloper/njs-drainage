@@ -62,6 +62,7 @@ const { searchDocumentsByParam, getDocumentTypes, searchAddressByParam,
   searchUsersWithDocByParam,
   searchInterferencesByAddressId,
   colaboradorRoute,
+  restrictionAreaRoute,
 
 } = require('./routes');
 
@@ -129,6 +130,8 @@ app.use('/interferences', deleteInterference)
 app.use('/purposes', deletePurpose)
 
 app.use('/expired-grants', findExpiredGrants)
+
+app.use('/restriction-areas', restrictionAreaRoute)
 
 app.use('/documents', upsertDocument)
 app.use('/documents', deleteDocument)
